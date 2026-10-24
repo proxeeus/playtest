@@ -56,9 +56,19 @@
     { label: 'Kill target', sub: '#kill (their target)', cmd: '#kill', self: false, icon: 'alert', danger: true, confirm: 'Kill whatever {name} has targeted?' },
     { label: 'Depop target', sub: '#depop (their target)', cmd: '#depop', self: false, icon: 'trash', danger: true },
   ];
+  // Run with the character's own target (^pull takes it). The replies land
+  // in the character's chat, in game.
   const BOT_PRESETS = [
     { label: 'Ready check', sub: '^ready', cmd: '^ready' },
-    { label: 'Camp bots', sub: '^botcamp spawned', cmd: '^botcamp spawned' },
+    { label: 'Set camp here', sub: '^setcamp', cmd: '^setcamp' },
+    { label: 'Camp & pulls', sub: '^setcamp show', cmd: '^setcamp show' },
+    { label: 'Pull their target', sub: '^pull (their target)', cmd: '^pull' },
+    { label: 'Auto-pull on', sub: '^pull auto', cmd: '^pull auto' },
+    { label: 'Auto-pull off', sub: '^pull auto off', cmd: '^pull auto off' },
+    { label: 'Cancel pulls', sub: '^pull cancel', cmd: '^pull cancel' },
+    { label: 'Clear camp', sub: '^setcamp clear', cmd: '^setcamp clear' },
+    // ^botcamp logs the bots out -- not the camp above ("^camp" is its alias).
+    { label: 'Log bots out', sub: '^botcamp spawned', cmd: '^botcamp spawned' },
     { label: 'Disband raid', sub: '^disbandraid', cmd: '^disbandraid' },
   ];
 
