@@ -1,0 +1,7 @@
+# Phones kept running an old app.js after an update (no Cache-Control, so browsers
+# cache heuristically). Revalidate every load: on a LAN the 304 costs nothing.
+<IfModule mod_headers.c>
+  <FilesMatch "\.(html|js|css|webmanifest|svg)$">
+    Header set Cache-Control "no-cache"
+  </FilesMatch>
+</IfModule>

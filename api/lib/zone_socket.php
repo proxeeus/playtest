@@ -18,6 +18,7 @@ final class ZoneSocket
     public function __construct(int $port)
     {
         $fp = @stream_socket_client("tcp://127.0.0.1:$port", $errno, $errstr, 3);
+        $errstr = trim((string)$errstr);
         if (!$fp) {
             throw new RuntimeException("Cannot reach the zone's API on port $port ($errstr).");
         }
