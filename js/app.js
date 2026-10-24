@@ -734,12 +734,18 @@
         '<button class="btn sm primary" type="button" data-zin="' + i + '">Go</button></div>').join('') + '</div>';
     };
 
+    const p = findPlayer(name);
+    const here = p ? p.zone_short : '';
+
     const paint = () => {
       const q = input.value.trim().toLowerCase();
-      const rows = catalog.filter((z) => !q || z.name.toLowerCase().includes(q) || z.short.includes(q)).slice(0, 150);
+      let rows = catalog.filter((z) => !q || z.name.toLowerCase().includes(q) || z.short.includes(q));
+      // With no search, the zone the character stands in comes first.
+      if (!q && here) rows = rows.filter((z) => z.short === here).concat(rows.filter((z) => z.short !== here));
+      rows = rows.slice(0, 150);
       sh.body.innerHTML = '<div class="list">' + rows.map((z) =>
         '<div class="li"><div class="grow"><div class="t">' + h(z.name) + '</div><div class="s">' + h(z.short) + ' · ' + ['Classic', 'Kunark', 'Velious'][z.expansion] + '</div></div>' +
-        (running.has(z.short) ? '<span class="chip ok">up</span>' : '') +
+        (z.short === here ? '<span class="chip gold">here</span>' : running.has(z.short) ? '<span class="chip ok">up</span>' : '') +
         (z.zoneins ? '<button class="btn sm' + (open === z.short ? ' on' : '') + '" type="button" data-zi="' + h(z.short) + '" aria-expanded="' + (open === z.short) + '">Zone-ins</button>' : '') +
         '<button class="btn sm primary" type="button" data-zone="' + h(z.short) + '" title="Safe spot">Go</button></div>' +
         (open === z.short ? zoneInsHtml(z) : '')).join('') + '</div>';
