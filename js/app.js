@@ -484,7 +484,7 @@
   async function bootZone() {
     const catalog = await zonesCatalog();
     if (!catalog) return;
-    const sh = openSheet({ title: 'Boot a zone', sub: (S.status.idle || 0) + ' idle zone server(s)', tall: true, tools: true });
+    const sh = openSheet({ title: 'Boot a zone', sub: 'Stays up until you shut it down · ' + (S.status.idle || 0) + ' idle server(s)', tall: true, tools: true });
     sh.tools.innerHTML = '<div class="search">' + icon('search') + '<input class="input" type="search" placeholder="Search zones" autocomplete="off"></div>';
     const input = $('input', sh.tools);
     const paint = () => {

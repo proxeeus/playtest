@@ -132,7 +132,8 @@ switch ($action) {
         if ($idle === null) {
             json_out(['ok' => false, 'message' => 'No idle zone server is free to boot it.']);
         }
-        json_out(text_reply(world()->run("zonebootup $idle $zone"), "Booting $zone."));
+        // Static: an empty dynamic zone sleeps after Zone:AutoShutdownDelay (5 s on this server).
+        json_out(text_reply(world()->run("zonebootup $idle $zone static"), "Booting $zone; it stays up until you shut it down."));
     }
 
     case 'shutdown': {
