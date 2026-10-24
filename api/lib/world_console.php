@@ -22,6 +22,7 @@ final class WorldConsole
         $port = (int)(cfg('console_port') ?? ($telnet['port'] ?? 9001));
 
         $fp = @stream_socket_client("tcp://$host:$port", $errno, $errstr, 3);
+        $errstr = trim((string)$errstr);
         if (!$fp) {
             if (($telnet['enabled'] ?? 'false') !== 'true') {
                 throw new WorldOffline('The world telnet console is off. Add "telnet": {"enabled": "true", "ip": "127.0.0.1", "port": "9001"} under server.world in eqemu_config.json and restart world.');

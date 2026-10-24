@@ -554,7 +554,8 @@
     name = await needCharacter(name);
     if (!name) return;
     const p = findPlayer(name);
-    const sh = openSheet({ title: 'Teleport ' + name, sub: p ? 'Now in ' + (p.zone_name || 'transit') : '', tall: true, tools: true });
+    const baseSub = p ? 'Now in ' + (p.zone_name || 'transit') : '';
+    const sh = openSheet({ title: 'Teleport ' + name, sub: baseSub || ' ', tall: true, tools: true });
     let current = tab || store.get('tpTab', 'npcs');
     sh.tools.innerHTML = '<div class="seg" role="tablist">' + TP_TABS.map((t) => '<button type="button" data-tp="' + t[0] + '">' + t[1] + '</button>').join('') + '</div><div class="tp-tools"></div>';
     const seg = $('.seg', sh.tools);
@@ -562,6 +563,7 @@
     const show = (t) => {
       current = t;
       store.set('tpTab', t);
+      sh.setSub(baseSub); // the NPCs tab writes its zone and count here
       $$('button', seg).forEach((b) => b.classList.toggle('on', b.dataset.tp === t));
       tools.innerHTML = '';
       // Each tab binds its own listeners on the body: start from a fresh one.
@@ -713,25 +715,72 @@
   }
 
   async function tpZones(sh, tools, name, done) {
-    tools.innerHTML = '<div class="search">' + icon('search') + '<input class="input" type="search" placeholder="Search zones (safe spot)" autocomplete="off"></div>';
+    tools.innerHTML = '<div class="search">' + icon('search') + '<input class="input" type="search" placeholder="Search zones (Go = safe spot)" autocomplete="off"></div>';
     const input = $('input', tools);
     const catalog = await zonesCatalog();
     if (!catalog) return;
     const running = new Set(zones().map((z) => z.short_name));
+    let open = '';          // zone whose zone-ins are expanded
+    let openRows = null;    // its arrivals (null while loading)
+
+    // Arrival spots from trilogy_zone_points: one per zone line leading in.
+    const zoneInsHtml = (z) => {
+      if (!openRows) return '<div class="zi-list"><div class="li"><span class="spinner"></span><span class="muted">Loading zone-ins…</span></div></div>';
+      if (!openRows.length) return '<div class="zi-list"><p class="hint">No zone line leads into ' + h(z.name) + '.</p></div>';
+      return '<div class="zi-list">' + openRows.map((p, i) =>
+        '<div class="li">' + icon(p.same_zone ? 'refresh' : 'back') +
+        '<div class="grow"><div class="t">' + (p.same_zone ? 'Teleporter inside ' + h(z.name) : 'From ' + h(p.from_name)) + '</div>' +
+        '<div class="s">' + fmtCoord(p.x) + ', ' + fmtCoord(p.y) + ', ' + fmtCoord(p.z) + '</div></div>' +
+        '<button class="btn sm primary" type="button" data-zin="' + i + '">Go</button></div>').join('') + '</div>';
+    };
+
     const paint = () => {
       const q = input.value.trim().toLowerCase();
       const rows = catalog.filter((z) => !q || z.name.toLowerCase().includes(q) || z.short.includes(q)).slice(0, 150);
       sh.body.innerHTML = '<div class="list">' + rows.map((z) =>
         '<div class="li"><div class="grow"><div class="t">' + h(z.name) + '</div><div class="s">' + h(z.short) + ' · ' + ['Classic', 'Kunark', 'Velious'][z.expansion] + '</div></div>' +
         (running.has(z.short) ? '<span class="chip ok">up</span>' : '') +
-        '<button class="btn sm primary" type="button" data-zone="' + h(z.short) + '">Go</button></div>').join('') + '</div>';
+        (z.zoneins ? '<button class="btn sm' + (open === z.short ? ' on' : '') + '" type="button" data-zi="' + h(z.short) + '" aria-expanded="' + (open === z.short) + '">Zone-ins</button>' : '') +
+        '<button class="btn sm primary" type="button" data-zone="' + h(z.short) + '" title="Safe spot">Go</button></div>' +
+        (open === z.short ? zoneInsHtml(z) : '')).join('') + '</div>';
     };
+
     input.addEventListener('input', paint);
     sh.body.addEventListener('click', async (e) => {
+      const zi = e.target.closest('[data-zi]');
+      if (zi) {
+        if (open === zi.dataset.zi) {
+          open = '';
+          paint();
+          return;
+        }
+        open = zi.dataset.zi;
+        openRows = null;
+        paint();
+        const want = open;
+        try {
+          const r = await api('lookup.php?zoneins=' + encodeURIComponent(want));
+          if (open === want) openRows = r.zoneins;
+        } catch (err) {
+          if (open === want) openRows = [];
+          toast(err.message, 'bad');
+        }
+        if (open === want) paint();
+        return;
+      }
+      const zin = e.target.closest('[data-zin]');
+      if (zin && openRows) {
+        const p = openRows[Number(zin.dataset.zin)];
+        const z = catalog.find((x) => x.short === open);
+        if (!p || !z) return;
+        const label = z.name + (p.same_zone ? ' (teleporter)' : ' (from ' + p.from_name + ')');
+        if (await teleport(name, { zone: open, x: p.x, y: p.y, z: p.z }, label)) done();
+        return;
+      }
       const b = e.target.closest('[data-zone]');
       if (!b) return;
       const z = catalog.find((x) => x.short === b.dataset.zone);
-      if (z && await teleport(name, { zone: z.short, x: z.x, y: z.y, z: z.z }, z.name)) done();
+      if (z && await teleport(name, { zone: z.short, x: z.x, y: z.y, z: z.z }, z.name + ' (safe spot)')) done();
     });
     paint();
     setTimeout(() => input.focus(), 60);

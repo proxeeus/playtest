@@ -436,3 +436,9 @@ html, body { overflow-x: clip; }
 @media (max-width: 380px) { .brand-name { display: none; } }
 .grid > .card + .card, .stats > .card + .card { margin-top: 0; }
 .actions .btn.sm.ghost { flex: 0 0 46px; }
+
+/* zone-ins expanded under a zone row */
+.zi-list { margin: 0 0 6px 10px; padding-left: 12px; border-left: 2px solid var(--gold-soft); }
+.zi-list .li { padding: 8px 4px; }
+.zi-list .li > svg { color: var(--gold); width: 17px; height: 17px; }
+.btn.on { background: var(--gold-soft); border-color: color-mix(in srgb, var(--gold) 50%, transparent); color: var(--gold); }

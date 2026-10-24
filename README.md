@@ -33,6 +33,7 @@ PHP 7.4 + vanilla JS + hand CSS. No build step. Served by XAMPP at `http://<serv
 | Commands | console `gmcmd`: the zone runs the `#command` as that character, ignoring its status |
 | Repop | console `repop`, then the zone runs `zone->Repop(force)` |
 | Test characters | console `testchar` → a running zone parses it and picks the name → world builds it and writes the result to `data_buckets` `admin_testchar:<ticket>`, which the panel polls |
+| Zone-ins | DB: `trilogy_zone_points` rows whose `target_zone` is that zone (the same rows v29c zoning uses); 999999 axes take the zone line's own coordinate |
 | "Find NPC anywhere" | DB: `npc_types` → `spawnentry` → `spawn2` (expansion ≤ `max_expansion`) |
 
 Bookmarks, the pre-teleport "Back" history, command history and the activity log live in the
