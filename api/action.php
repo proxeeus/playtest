@@ -44,7 +44,7 @@ function locate(string $name): ?array {
             return null;
         }
         try {
-            $ws = new ZoneSocket((int)$zone['port']);
+            $ws = new ZoneSocket((int)$zone['client_port']);
             foreach ($ws->call('get_client_positions') ?? [] as $cl) {
                 if (strcasecmp((string)$cl['clean_name'], $name) === 0) {
                     return [

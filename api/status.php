@@ -29,7 +29,7 @@ foreach ($wc->json('api get_zone_list')['data'] ?? [] as $z) {
         'short_name'  => (string)$z['zone_name'],
         'long_name'   => (string)$z['zone_long_name'],
         'players'     => (int)$z['number_players'],
-        'port'        => (int)$z['port'],
+        'port'        => (int)$z['client_port'], // "port" is the zone's servertalk link to world
         'static'      => (bool)$z['is_static_zone'],
         'booting'     => (bool)$z['booting_up'],
     ];

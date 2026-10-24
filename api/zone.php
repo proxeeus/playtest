@@ -13,7 +13,7 @@ if (!isset($zones[$server_id]) || (int)$zones[$server_id]['zone_id'] === 0) {
 $z = $zones[$server_id];
 
 try {
-    $ws = new ZoneSocket((int)$z['port']);
+    $ws = new ZoneSocket((int)$z['client_port']);
     $npcs_raw    = $ws->call('get_npc_list_detail') ?? [];
     $clients_raw = $ws->call('get_client_positions') ?? [];
 } catch (RuntimeException $e) {
